@@ -1,0 +1,60 @@
+-- Add particle effect to pets when "Following"
+local function setupPet(pet)
+	if pet:IsA("Model") and pet.PrimaryPart then
+		-- Create Status if missing
+		if not pet:FindFirstChild("Status") then
+			local status = Instance.new("StringValue")
+			status.Name = "Status"
+			status.Value = "At Garden"
+			status.Parent = pet
+		end
+
+		-- BillboardGui setup (same as before)...
+
+		-- Create Sparkles if missing
+		if not pet.PrimaryPart:FindFirstChild("FollowSparkles") then
+			local sparkle = Instance.new("ParticleEmitter")
+			sparkle.Name = "FollowSparkles"
+			sparkle.Enabled = false
+			sparkle.Texture = "rbxassetid://4832465545" -- soft sparkle texture
+			sparkle.Lifetime = NumberRange.new(0.5, 1.2)
+			sparkle.Rate = 8
+			sparkle.Speed = NumberRange.new(0.5, 1.5)
+			sparkle.Rotation = NumberRange.new(0, 360)
+			sparkle.RotSpeed = NumberRange.new(-90, 90)
+			sparkle.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 0)})
+			sparkle.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1)})
+			sparkle.Parent = pet.PrimaryPart
+		end
+
+		-- Hook up status updates
+		local status = pet:WaitForChild("Status")
+		local sparkle = pet.PrimaryPart:FindFirstChild("FollowSparkles")
+		local label = pet.PrimaryPart:FindFirstChild("PetLabel") and pet.PrimaryPart.PetLabel:FindFirstChildOfClass("TextLabel")
+
+		local function updateEffects()
+			if label then
+				if status.Value == "Following" then
+					label.Text = pet.Name .. " - 🐾 Following"
+					label.TextColor3 = Color3.fromRGB(0, 255, 0)
+					if sparkle then sparkle.Enabled = true end
+				elseif status.Value == "Returning" then
+					label.Text = pet.Name .. " - 🚶 Returning"
+					label.TextColor3 = Color3.fromRGB(255, 255, 0)
+					if sparkle then sparkle.Enabled = false end
+				elseif status.Value == "At Garden" then
+					label.Text = pet.Name .. " - 🏡 At Garden"
+					label.TextColor3 = Color3.fromRGB(200, 200, 200)
+					if sparkle then sparkle.Enabled = false end
+				else
+					label.Text = pet.Name .. " - ❓ " .. status.Value
+					label.TextColor3 = Color3.fromRGB(255, 255, 255)
+					if sparkle then sparkle.Enabled = false end
+				end
+			end
+		end
+
+		updateEffects()
+		status.Changed:Connect(updateEffects)
+	end
+end
